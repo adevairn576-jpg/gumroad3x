@@ -13,7 +13,10 @@ import android.text.TextUtils
 import android.webkit.WebView
 import com.example.data.model.DailyBatchDto
 import com.example.data.model.ProductItem
+import java.io.ByteArrayOutputStream
 import java.text.NumberFormat
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 object ExportUtils {
 
@@ -258,11 +261,44 @@ object ExportUtils {
         )
     }
 
+    fun buildBatchZipBytes(batch: DailyBatchDto, currencyFormatter: NumberFormat): ByteArray {
+        val baos = ByteArrayOutputStream()
+        ZipOutputStream(baos).use { zos ->
+            fun addEntry(name: String, content: String) {
+                zos.putNextEntry(ZipEntry(name))
+                zos.write(content.toByteArray(Charsets.UTF_8))
+                zos.closeEntry()
+            }
+
+            addEntry("index.html", buildBatchHtml(batch, currencyFormatter))
+            addEntry("lote-completo.md", buildBatchMarkdown(batch, currencyFormatter))
+
+            batch.products.forEachIndexed { idx, product ->
+                val slug = sanitizeFileName(product.title)
+                addEntry("produto-${idx + 1}-$slug.md", buildProductMarkdown(product, currencyFormatter))
+                addEntry("produto-${idx + 1}-$slug.html", buildProductHtml(product, currencyFormatter))
+            }
+        }
+        return baos.toByteArray()
+    }
+
     fun saveFileToDownloadsIfSupported(
         context: Context,
         fileName: String,
         mimeType: String,
         content: String
+    ): Boolean = saveBytesToDownloadsIfSupported(
+        context = context,
+        fileName = fileName,
+        mimeType = mimeType,
+        bytes = content.toByteArray(Charsets.UTF_8)
+    )
+
+    fun saveBytesToDownloadsIfSupported(
+        context: Context,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray
     ): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         return try {
@@ -274,7 +310,7 @@ object ExportUtils {
             }
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues) ?: return false
             resolver.openOutputStream(uri)?.use { outputStream ->
-                outputStream.write(content.toByteArray(Charsets.UTF_8))
+                outputStream.write(bytes)
             } ?: return false
             true
         } catch (_: Exception) {
@@ -282,10 +318,13 @@ object ExportUtils {
         }
     }
 
-    fun writeTextToUri(context: Context, uri: Uri, content: String): Boolean {
+    fun writeTextToUri(context: Context, uri: Uri, content: String): Boolean =
+        writeBytesToUri(context, uri, content.toByteArray(Charsets.UTF_8))
+
+    fun writeBytesToUri(context: Context, uri: Uri, bytes: ByteArray): Boolean {
         return try {
             context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                outputStream.write(content.toByteArray(Charsets.UTF_8))
+                outputStream.write(bytes)
             }
             true
         } catch (_: Exception) {

@@ -57,6 +57,7 @@ fun StudioScreen(
     var expandedProductIndex by remember { mutableStateOf<Int?>(0) }
     var pendingSaveContent by remember { mutableStateOf<String?>(null) }
     var pendingHtmlContent by remember { mutableStateOf<String?>(null) }
+    var pendingZipBytes by remember { mutableStateOf<ByteArray?>(null) }
 
     val niches = listOf(
         "Templates Notion e Produtividade",
@@ -88,6 +89,18 @@ fun StudioScreen(
         if (uri != null && contentToSave != null) {
             val saved = ExportUtils.writeTextToUri(context, uri, contentToSave)
             val msg = if (saved) "index.html salvo no celular!" else "Não foi possível salvar o index.html."
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val createZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        val bytesToSave = pendingZipBytes
+        pendingZipBytes = null
+        if (uri != null && bytesToSave != null) {
+            val saved = ExportUtils.writeBytesToUri(context, uri, bytesToSave)
+            val msg = if (saved) "Arquivo .zip salvo no celular!" else "Não foi possível salvar o .zip."
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         }
     }
@@ -128,6 +141,26 @@ fun StudioScreen(
         } else {
             pendingHtmlContent = content
             createHtmlLauncher.launch(fileName)
+        }
+    }
+
+    fun downloadZipFile(suggestedBaseName: String, bytes: ByteArray) {
+        val fileName = "${ExportUtils.sanitizeFileName(suggestedBaseName)}.zip"
+        val savedDirect = ExportUtils.saveBytesToDownloadsIfSupported(
+            context = context,
+            fileName = fileName,
+            mimeType = "application/zip",
+            bytes = bytes
+        )
+        if (savedDirect) {
+            Toast.makeText(
+                context,
+                "Baixado em Downloads/GumroadStudio/$fileName (com index.html)",
+                Toast.LENGTH_LONG
+            ).show()
+        } else {
+            pendingZipBytes = bytes
+            createZipLauncher.launch(fileName)
         }
     }
 
@@ -345,6 +378,30 @@ fun StudioScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
+                                }
+
+                                Button(
+                                    onClick = {
+                                        val zipBytes = ExportUtils.buildBatchZipBytes(state.batch, currencyFormatter)
+                                        downloadZipFile("gumroad-studio-${state.batch.niche}", zipBytes)
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .testTag("download_batch_zip_button"),
+                                    colors = ButtonDefaults.buttonColors(containerColor = GumroadPink),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Icon(Icons.Default.FolderZip, contentDescription = null, tint = DarkBackground, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        "Baixar Pacote ZIP (com index.html)",
+                                        color = DarkBackground,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                         }
