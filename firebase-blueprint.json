@@ -1,0 +1,58 @@
+{
+  "entities": {
+    "BatchRecord": {
+      "title": "BatchRecord",
+      "description": "A daily batch of 3 generated Gumroad infoproducts saved by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who owns this batch."
+        },
+        "date": {
+          "type": "string",
+          "description": "Formatted generation date (dd/MM/yyyy)."
+        },
+        "niche": {
+          "type": "string",
+          "description": "Selected niche for the 3-product batch."
+        },
+        "focusKeyword": {
+          "type": "string",
+          "description": "Optional focus keyword or angle."
+        },
+        "products": {
+          "type": "array",
+          "description": "List of 3 generated Gumroad infoproduct maps."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "date",
+        "niche",
+        "focusKeyword",
+        "products",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/batches/{batchId}": {
+      "schema": {
+        "$ref": "#/entities/BatchRecord"
+      },
+      "description": "User-owned daily batches of generated Gumroad infoproducts."
+    }
+  }
+}

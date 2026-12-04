@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidBatch(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.date is string && data.date.size() >= 4 && data.date.size() <= 40 &&
+             data.niche is string && data.niche.size() >= 2 && data.niche.size() <= 120 &&
+             data.focusKeyword is string && data.focusKeyword.size() >= 1 && data.focusKeyword.size() <= 120 &&
+             data.products is list && data.products.size() >= 1 && data.products.size() <= 3 &&
+             data.products[0] is map &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/batches/{batchId} {
+      allow get: if isOwner(userId) && isValidId(batchId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(batchId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'date', 'niche', 'focusKeyword', 'products', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'date', 'niche', 'focusKeyword', 'products', 'createdAt', 'updatedAt']) &&
+                       isValidBatch(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(batchId) &&
+                       isValidBatch(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['niche', 'focusKeyword', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(batchId);
+    }
+  }
+}

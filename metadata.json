@@ -1,0 +1,6 @@
+{
+  "name": "Gumroad 3x Daily Studio",
+  "description": "Generate 3 high-intent Gumroad infoproducts daily with AI pricing, guides, and sales copy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

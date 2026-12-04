@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-gumroad3-8e4746a6-556d-41c6-bcd7-b7d3c24f68e2</string>
+    <string name="recaptcha_site_key" translatable="false">6LcarD4uAAAAAHN2bHRZpXNmRwEZwwxpaUouHsKY</string>
+</resources>
