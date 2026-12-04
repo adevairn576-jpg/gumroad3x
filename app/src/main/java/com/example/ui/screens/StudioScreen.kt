@@ -56,6 +56,7 @@ fun StudioScreen(
     var activePdfProduct by remember { mutableStateOf<ProductItem?>(null) }
     var expandedProductIndex by remember { mutableStateOf<Int?>(0) }
     var pendingSaveContent by remember { mutableStateOf<String?>(null) }
+    var pendingHtmlContent by remember { mutableStateOf<String?>(null) }
 
     val niches = listOf(
         "Templates Notion e Produtividade",
@@ -79,6 +80,18 @@ fun StudioScreen(
         }
     }
 
+    val createHtmlLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/html")
+    ) { uri ->
+        val contentToSave = pendingHtmlContent
+        pendingHtmlContent = null
+        if (uri != null && contentToSave != null) {
+            val saved = ExportUtils.writeTextToUri(context, uri, contentToSave)
+            val msg = if (saved) "index.html salvo no celular!" else "Não foi possível salvar o index.html."
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     fun downloadMarkdownFile(suggestedBaseName: String, content: String) {
         val fileName = "${ExportUtils.sanitizeFileName(suggestedBaseName)}.md"
         val savedDirect = ExportUtils.saveFileToDownloadsIfSupported(
@@ -96,6 +109,25 @@ fun StudioScreen(
         } else {
             pendingSaveContent = content
             createMdLauncher.launch(fileName)
+        }
+    }
+
+    fun downloadHtmlFile(fileName: String, content: String) {
+        val savedDirect = ExportUtils.saveFileToDownloadsIfSupported(
+            context = context,
+            fileName = fileName,
+            mimeType = "text/html",
+            content = content
+        )
+        if (savedDirect) {
+            Toast.makeText(
+                context,
+                "Baixado em Downloads/GumroadStudio/$fileName",
+                Toast.LENGTH_LONG
+            ).show()
+        } else {
+            pendingHtmlContent = content
+            createHtmlLauncher.launch(fileName)
         }
     }
 
@@ -258,27 +290,61 @@ fun StudioScreen(
                                     }
                                 }
 
-                                Button(
-                                    onClick = {
-                                        val md = ExportUtils.buildBatchMarkdown(state.batch, currencyFormatter)
-                                        downloadMarkdownFile("gumroad-lote-${state.batch.niche}", md)
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(48.dp)
-                                        .testTag("download_batch_button"),
-                                    colors = ButtonDefaults.buttonColors(containerColor = CardSurfaceVariant),
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, GumroadPink.copy(alpha = 0.5f))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Icon(Icons.Default.Download, contentDescription = null, tint = GumroadPink, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        "Baixar Lote Completo no Celular (.md)",
-                                        color = TextPrimary,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
+                                    Button(
+                                        onClick = {
+                                            val md = ExportUtils.buildBatchMarkdown(state.batch, currencyFormatter)
+                                            downloadMarkdownFile("gumroad-lote-${state.batch.niche}", md)
+                                        },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(48.dp)
+                                            .testTag("download_batch_button"),
+                                        colors = ButtonDefaults.buttonColors(containerColor = CardSurfaceVariant),
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(1.dp, GumroadPink.copy(alpha = 0.5f)),
+                                        contentPadding = PaddingValues(horizontal = 10.dp)
+                                    ) {
+                                        Icon(Icons.Default.Download, contentDescription = null, tint = GumroadPink, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            "Baixar Lote (.md)",
+                                            color = TextPrimary,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+
+                                    Button(
+                                        onClick = {
+                                            val html = ExportUtils.buildBatchHtml(state.batch, currencyFormatter)
+                                            downloadHtmlFile("index.html", html)
+                                        },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(48.dp)
+                                            .testTag("download_batch_html_button"),
+                                        colors = ButtonDefaults.buttonColors(containerColor = CardSurfaceVariant),
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(1.dp, GumroadPink),
+                                        contentPadding = PaddingValues(horizontal = 10.dp)
+                                    ) {
+                                        Icon(Icons.Default.Code, contentDescription = null, tint = GumroadPink, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            "Baixar index.html",
+                                            color = TextPrimary,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                 }
                             }
                         }

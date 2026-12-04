@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Gumroad 3x Dia Studio — Central Web &amp; Exportador</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-variant: #222631;
+      --border: #2e3342;
+      --pink: #ff90e8;
+      --green: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 144, 232, 0.14);
+      border: 1px solid rgba(255, 144, 232, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      color: var(--pink);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--pink);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-variant);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--pink);
+      color: var(--bg);
+      border-color: var(--pink);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: rgba(255, 144, 232, 0.5);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pricing-banner {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .price-main {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .price-anchor {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: line-through;
+      margin-left: 6px;
+    }
+
+    .payout-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tier-badge {
+      background: var(--green);
+      color: var(--bg);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .product-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .product-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--pink);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: var(--pink);
+      color: var(--text);
+      background: var(--surface-variant);
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .card {
+        background: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        break-inside: avoid;
+      }
+      .pricing-banner {
+        background: #f3f4f6 !important;
+        border: 1px solid #d1d5db !important;
+      }
+      .price-main {
+        color: #15803d !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⚡</div>
+        <div>
+          <h1>Gumroad 3x Dia Studio</h1>
+          <p class="subtitle">Central Web Mobile &amp; Calculadora de Repasse USD</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="card no-print" aria-labelledby="calc-heading">
+      <span id="calc-heading" class="label">Precificação Inteligente ($9 – $29 USD)</span>
+      <div class="chip-row" id="tierChips">
+        <button type="button" class="chip" data-price="12" data-anchor="24" data-tier="Impulse Toolkit $9–$12">Impulse ($12)</button>
+        <button type="button" class="chip active" data-price="17" data-anchor="34" data-tier="Core System $15–$19">Core ($17)</button>
+        <button type="button" class="chip" data-price="27" data-anchor="54" data-tier="Pro Bundle $24–$29">Pro Bundle ($27)</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="label" for="priceInput">Preço USD</label>
+          <input id="priceInput" type="number" min="9" max="29" step="1" value="17" />
+        </div>
+        <div>
+          <label class="label" for="anchorInput">Preço Ancorado USD</label>
+          <input id="anchorInput" type="number" min="12" max="99" step="1" value="34" />
+        </div>
+      </div>
+      <div class="pricing-banner">
+        <div>
+          <div>
+            <span class="price-main" id="calcPrice">$17.00</span>
+            <span class="price-anchor" id="calcAnchor">$34.00</span>
+          </div>
+          <div class="payout-text" id="calcPayout">Líquido: ~$14.80 (Direto) | ~$11.90 (Discover)</div>
+        </div>
+        <span class="tier-badge" id="calcTier">Core System $15–$19</span>
+      </div>
+    </section>
+
+    <section class="card no-print" aria-labelledby="composer-heading">
+      <span id="composer-heading" class="label">Salvar Cartão de Produto no Celular (LocalStorage)</span>
+      <input id="titleInput" type="text" placeholder="Título do produto em inglês (ex.: Freelance OS Notion Kit)" />
+      <textarea id="descriptionInput" placeholder="Descrição persuasiva da página de vendas no Gumroad em inglês..."></textarea>
+      <input id="tagsInput" type="text" placeholder="Tags separadas por vírgula (ex.: notion, productivity, freelance, template, workflow)" />
+      <div class="grid-2">
+        <button type="button" class="btn btn-primary" id="saveCardBtn">💾 Salvar Cartão</button>
+        <button type="button" class="btn btn-outline" id="exportHtmlBtn">📄 Baixar HTML</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="cards-heading">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span id="cards-heading" class="label" style="margin:0;">Cartões Salvos (Máx. 3 por Lote)</span>
+        <button type="button" class="btn no-print" id="clearAllBtn" style="width:auto;min-height:40px;padding:6px 12px;font-size:12px;">Limpar</button>
+      </div>
+      <div id="cardsList"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "gumroad_3x_studio_cards_v1";
+    const priceInput = document.getElementById("priceInput");
+    const anchorInput = document.getElementById("anchorInput");
+    const calcPrice = document.getElementById("calcPrice");
+    const calcAnchor = document.getElementById("calcAnchor");
+    const calcPayout = document.getElementById("calcPayout");
+    const calcTier = document.getElementById("calcTier");
+    const cardsList = document.getElementById("cardsList");
+    const toastEl = document.getElementById("toast");
+
+    let currentTier = "Core System $15–$19";
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function computeTier(price) {
+      if (price <= 12) return "Impulse Toolkit $9–$12";
+      if (price <= 19) return "Core System $15–$19";
+      return "Pro Bundle $24–$29";
+    }
+
+    function updateCalculator() {
+      const price = Math.max(9, Math.min(29, Number(priceInput.value) || 15));
+      const anchor = Math.max(price, Number(anchorInput.value) || price * 2);
+      const direct = (price * 0.9 - 0.5).toFixed(2);
+      const discover = (price * 0.7).toFixed(2);
+      currentTier = computeTier(price);
+
+      calcPrice.textContent = `$${price.toFixed(2)}`;
+      calcAnchor.textContent = `$${anchor.toFixed(2)}`;
+      calcPayout.textContent = `Líquido: ~$${direct} (Direto) | ~$${discover} (Discover)`;
+      calcTier.textContent = currentTier;
+    }
+
+    document.querySelectorAll("#tierChips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#tierChips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        priceInput.value = chip.dataset.price;
+        anchorInput.value = chip.dataset.anchor;
+        updateCalculator();
+      });
+    });
+
+    priceInput.addEventListener("input", updateCalculator);
+    anchorInput.addEventListener("input", updateCalculator);
+
+    function loadCards() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCards(cards) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards.slice(0, 3)));
+      renderCards();
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(label);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCards() {
+      const cards = loadCards();
+      if (!cards.length) {
+        cardsList.innerHTML = `<div class="card empty-state">Nenhum cartão salvo ainda. Preencha os campos acima ou baixe um lote diretamente pelo app Android.</div>`;
+        return;
+      }
+
+      cardsList.innerHTML = cards.map((item, idx) => {
+        const direct = (item.price * 0.9 - 0.5).toFixed(2);
+        const discover = (item.price * 0.7).toFixed(2);
+        return `
+          <article class="card">
+            <div class="pricing-banner">
+              <div>
+                <div>
+                  <span class="price-main">$${Number(item.price).toFixed(2)}</span>
+                  <span class="price-anchor">$${Number(item.anchor).toFixed(2)}</span>
+                </div>
+                <div class="payout-text">Líquido: ~$${direct} (Direto) | ~$${discover} (Discover)</div>
+              </div>
+              <span class="tier-badge">${escapeHtml(item.tier)}</span>
+            </div>
+            <h2 class="product-title">Produto #${idx + 1}: ${escapeHtml(item.title)}</h2>
+            <p class="product-meta">${escapeHtml(item.description)}</p>
+            <p class="payout-text" style="margin-bottom:12px;">🏷️ ${escapeHtml(item.tags)}</p>
+            <div class="grid-2 no-print">
+              <button type="button" class="btn" onclick="copyCardDesc(${idx})">📋 Copiar Descrição</button>
+              <button type="button" class="btn" onclick="copyCardTags(${idx})">🏷️ Copiar Tags</button>
+            </div>
+            <button type="button" class="btn btn-primary no-print" style="margin-top:8px;" onclick="window.print()">📄 Salvar / Imprimir PDF</button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.copyCardDesc = function (idx) {
+      const cards = loadCards();
+      const item = cards[idx];
+      if (!item) return;
+      copyText(`${item.title}\n\n${item.description}`, "Descrição copiada para a área de transferência!");
+    };
+
+    window.copyCardTags = function (idx) {
+      const cards = loadCards();
+      const item = cards[idx];
+      if (!item) return;
+      copyText(item.tags, "Tags do Gumroad copiadas para a área de transferência!");
+    };
+
+    document.getElementById("saveCardBtn").addEventListener("click", () => {
+      const title = document.getElementById("titleInput").value.trim();
+      const description = document.getElementById("descriptionInput").value.trim();
+      const tags = document.getElementById("tagsInput").value.trim();
+      if (!title || !description) {
+        showToast("Preencha o título e a descrição em inglês.");
+        return;
+      }
+      const price = Math.max(9, Math.min(29, Number(priceInput.value) || 15));
+      const anchor = Math.max(price, Number(anchorInput.value) || price * 2);
+      const cards = loadCards();
+      cards.unshift({
+        title,
+        description,
+        tags: tags || "gumroad, digital product, template, productivity, toolkit",
+        price,
+        anchor,
+        tier: computeTier(price)
+      });
+      saveCards(cards);
+      document.getElementById("titleInput").value = "";
+      document.getElementById("descriptionInput").value = "";
+      document.getElementById("tagsInput").value = "";
+      showToast("Cartão salvo no celular!");
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderCards();
+      showToast("Cartões locais removidos.");
+    });
+
+    document.getElementById("exportHtmlBtn").addEventListener("click", () => {
+      const htmlDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Arquivo index.html baixado!");
+    });
+
+    updateCalculator();
+    renderCards();
+  </script>
+</body>
+</html>

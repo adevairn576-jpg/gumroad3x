@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Print
@@ -62,6 +63,16 @@ fun PdfPrintDialog(
         if (uri != null) {
             val saved = ExportUtils.writeTextToUri(context, uri, markdownContent)
             val msg = if (saved) "Arquivo .md salvo no celular!" else "Não foi possível salvar o arquivo."
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val createHtmlLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/html")
+    ) { uri ->
+        if (uri != null) {
+            val saved = ExportUtils.writeTextToUri(context, uri, htmlContent)
+            val msg = if (saved) "index.html salvo no celular!" else "Não foi possível salvar o HTML."
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         }
     }
@@ -138,11 +149,45 @@ fun PdfPrintDialog(
                                 .testTag("dialog_download_md_button"),
                             colors = ButtonDefaults.buttonColors(containerColor = CardSurfaceVariant),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, BorderColor)
+                            border = BorderStroke(1.dp, BorderColor),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
                         ) {
-                            Icon(Icons.Default.Download, contentDescription = null, tint = GumroadPink, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Baixar .md", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Default.Download, contentDescription = null, tint = GumroadPink, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(".md", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        }
+
+                        Button(
+                            onClick = {
+                                val fileName = "${ExportUtils.sanitizeFileName(product.title)}-index.html"
+                                val savedDirect = ExportUtils.saveFileToDownloadsIfSupported(
+                                    context = context,
+                                    fileName = fileName,
+                                    mimeType = "text/html",
+                                    content = htmlContent
+                                )
+                                if (savedDirect) {
+                                    Toast.makeText(
+                                        context,
+                                        "Salvo em Downloads/GumroadStudio/$fileName",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                } else {
+                                    createHtmlLauncher.launch(fileName)
+                                }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("dialog_download_html_button"),
+                            colors = ButtonDefaults.buttonColors(containerColor = CardSurfaceVariant),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, GumroadPink.copy(alpha = 0.6f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Code, contentDescription = null, tint = GumroadPink, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("HTML", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
 
                         Button(
@@ -159,11 +204,12 @@ fun PdfPrintDialog(
                                 .height(48.dp)
                                 .testTag("dialog_print_pdf_button"),
                             colors = ButtonDefaults.buttonColors(containerColor = GumroadPink),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
                         ) {
-                            Icon(Icons.Default.Print, contentDescription = null, tint = DarkBackground, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Salvar PDF", color = DarkBackground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Icon(Icons.Default.Print, contentDescription = null, tint = DarkBackground, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("PDF", color = DarkBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                     }
                 }

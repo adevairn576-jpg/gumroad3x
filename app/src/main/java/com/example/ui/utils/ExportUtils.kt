@@ -156,6 +156,95 @@ object ExportUtils {
         append("</body></html>")
     }
 
+    fun buildBatchHtml(batch: DailyBatchDto, currencyFormatter: NumberFormat): String = buildString {
+        val esc: (String) -> String = { TextUtils.htmlEncode(it) }
+        append("<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>")
+        append("<meta name='viewport' content='width=device-width, initial-scale=1.0'>")
+        append("<title>Gumroad 3x Dia Studio — ${esc(batch.niche)}</title>")
+        append("<style>")
+        append(":root{--bg:#0f1115;--surface:#181b22;--variant:#222631;--border:#2e3342;--pink:#ff90e8;--green:#22c55e;--text:#f8fafc;--muted:#94a3b8;}")
+        append("*{box-sizing:border-box;} body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;}")
+        append(".wrap{max-width:680px;margin:0 auto;} .header{padding:14px 0 18px;border-bottom:1px solid var(--border);margin-bottom:18px;}")
+        append("h1{margin:0;font-size:20px;color:var(--pink);} .sub{margin:4px 0 0;color:var(--muted);font-size:13px;}")
+        append(".card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:20px;}")
+        append(".price-bar{background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.28);border-radius:10px;padding:12px;margin-bottom:14px;}")
+        append(".price{font-size:19px;font-weight:800;color:var(--green);} .anchor{text-decoration:line-through;color:var(--muted);margin-left:8px;font-size:13px;}")
+        append(".tier{display:inline-block;background:var(--green);color:#0f1115;font-weight:800;font-size:11px;padding:3px 8px;border-radius:6px;margin-top:6px;}")
+        append(".payout{font-size:12px;color:var(--muted);margin-top:4px;}")
+        append("h2{font-size:17px;margin:10px 0 6px;} h3{font-size:14px;color:var(--pink);margin:16px 0 6px;text-transform:uppercase;letter-spacing:0.04em;}")
+        append("p,li{font-size:14px;color:var(--text);} ul{padding-left:18px;} pre{background:var(--bg);border:1px solid var(--border);padding:12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;font-size:13px;}")
+        append(".actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;} .btn{min-height:46px;border-radius:10px;border:1px solid var(--border);background:var(--variant);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;padding:10px;}")
+        append(".btn-primary{background:var(--pink);color:#0f1115;border-color:var(--pink);grid-column:1 / -1;}")
+        append("@media print{body{background:#fff !important;color:#111827 !important;} .card{background:#fff !important;border:1px solid #d1d5db !important;break-inside:avoid;} .no-print{display:none !important;} p,li,h2{color:#111827 !important;} pre{background:#f3f4f6 !important;color:#111827 !important;border:1px solid #d1d5db !important;}}")
+        append("</style></head><body><div class='wrap'>")
+        append("<div class='header'><h1>⚡ Gumroad 3x Dia Studio</h1><p class='sub'>${esc(batch.niche)} • ${esc(batch.focusKeyword)} • ${esc(batch.date)}</p></div>")
+
+        batch.products.forEachIndexed { idx, product ->
+            val descText = buildString {
+                appendLine(product.salesTitle)
+                appendLine()
+                appendLine(product.hook)
+                appendLine()
+                appendLine("--- What's Included ---")
+                product.whatsIncluded.forEach { appendLine("• $it") }
+                appendLine()
+                appendLine("--- Key Benefits ---")
+                product.bulletBenefits.forEach { appendLine("• $it") }
+                appendLine()
+                appendLine("--- FAQ ---")
+                product.shortFaq.forEach {
+                    appendLine("Q: ${it.question}")
+                    appendLine("A: ${it.answer}")
+                }
+            }
+            val tagsText = product.gumroadTags.joinToString(", ")
+
+            append("<article class='card'>")
+            append("<div class='price-bar'>")
+            append("<div><span class='price'>${esc(currencyFormatter.format(product.recommendedPrice))} USD</span><span class='anchor'>${esc(currencyFormatter.format(product.anchorPrice))}</span></div>")
+            append("<div class='payout'>Repasse Líquido: ~${esc(currencyFormatter.format(product.netPayoutDirect))} (Direto) | ~${esc(currencyFormatter.format(product.netPayoutDiscover))} (Discover)</div>")
+            append("<span class='tier'>${esc(product.pricingTier)}</span>")
+            append("</div>")
+            append("<h2>Produto #${idx + 1}: ${esc(product.title)}</h2>")
+            append("<p style='color:var(--muted);'>${esc(product.pricingRationale)}</p>")
+            append("<textarea id='desc-$idx' style='display:none;'>${esc(descText)}</textarea>")
+            append("<textarea id='tags-$idx' style='display:none;'>${esc(tagsText)}</textarea>")
+            append("<div class='actions no-print'>")
+            append("<button type='button' class='btn' onclick=\"copyFrom('desc-$idx','Descrição copiada!')\">📋 Copiar Descrição</button>")
+            append("<button type='button' class='btn' onclick=\"copyFrom('tags-$idx','Tags copiadas!')\">🏷️ Copiar Tags</button>")
+            append("<button type='button' class='btn btn-primary' onclick='window.print()'>📄 Salvar / Imprimir PDF</button>")
+            append("</div>")
+            append("<h3>Practical Guide</h3><p>${esc(product.practicalGuide).replace("\n", "<br>")}</p>")
+            append("<h3>Action Checklists</h3><ul>")
+            product.actionChecklists.forEach { append("<li>&#9744; ${esc(it)}</li>") }
+            append("</ul>")
+            append("<h3>Frameworks</h3><p>${esc(product.frameworks).replace("\n", "<br>")}</p>")
+            append("<h3>Templates &amp; Prompts</h3><pre>${esc(product.templatesAndPrompts)}</pre>")
+            append("<h3>Gumroad Sales Page</h3><p><strong>${esc(product.salesTitle)}</strong></p><p>${esc(product.hook)}</p>")
+            if (product.whatsIncluded.isNotEmpty()) {
+                append("<p><strong>What's Included:</strong></p><ul>")
+                product.whatsIncluded.forEach { append("<li>${esc(it)}</li>") }
+                append("</ul>")
+            }
+            if (product.bulletBenefits.isNotEmpty()) {
+                append("<p><strong>Key Benefits:</strong></p><ul>")
+                product.bulletBenefits.forEach { append("<li>${esc(it)}</li>") }
+                append("</ul>")
+            }
+            if (product.shortFaq.isNotEmpty()) {
+                append("<p><strong>FAQ:</strong></p><ul>")
+                product.shortFaq.forEach { append("<li><strong>Q: ${esc(it.question)}</strong><br>A: ${esc(it.answer)}</li>") }
+                append("</ul>")
+            }
+            append("<p><strong>Tags:</strong> ${esc(tagsText)}</p>")
+            append("</article>")
+        }
+
+        append("</div><script>")
+        append("function copyFrom(id,msg){var el=document.getElementById(id);if(!el)return;if(navigator.clipboard){navigator.clipboard.writeText(el.value).then(function(){alert(msg);});}else{el.style.display='block';el.select();document.execCommand('copy');el.style.display='none';alert(msg);}}")
+        append("</script></body></html>")
+    }
+
     fun printWebViewAsPdf(context: Context, webView: WebView, title: String) {
         val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return
         val jobName = "${sanitizeFileName(title)}-gumroad-studio"
