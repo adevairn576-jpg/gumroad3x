@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f1115" />
-  <title>Gumroad 3x Dia Studio — Central Web &amp; Exportador</title>
+  <title>Gumroad 3x Dia Studio</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -16,6 +16,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --danger: #f87171;
+      --warning: #fbbf24;
     }
 
     * {
@@ -23,14 +24,18 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       margin: 0;
       padding: 0;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       line-height: 1.5;
-      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(36px + env(safe-area-inset-bottom));
     }
 
     .container {
@@ -43,16 +48,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 0 20px;
+      gap: 10px;
+      padding: 8px 0 16px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
     }
 
     .brand-icon {
@@ -71,14 +77,40 @@
     h1 {
       margin: 0;
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .subtitle {
       margin: 2px 0 0;
       font-size: 12px;
       color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--pink);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
     }
 
     .card {
@@ -92,38 +124,83 @@
     .label {
       display: block;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--pink);
       margin-bottom: 8px;
     }
 
-    input[type="text"],
-    input[type="number"],
-    select,
-    textarea {
+    .niche-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .niche-item {
       width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .niche-item.active {
+      background: var(--surface-variant);
+      border-color: var(--pink);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .niche-item.active .radio-dot {
+      border-color: var(--pink);
+    }
+
+    .niche-item.active .radio-dot::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pink);
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      min-height: 48px;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 13px 14px;
+      padding: 12px 14px;
       font-size: 15px;
       font-family: inherit;
       outline: none;
-      margin-bottom: 12px;
     }
 
-    input:focus,
-    select:focus,
-    textarea:focus {
+    input:focus {
       border-color: var(--pink);
-    }
-
-    textarea {
-      min-height: 92px;
-      resize: vertical;
     }
 
     .btn {
@@ -140,18 +217,25 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 16px;
-      transition: opacity 0.15s ease, transform 0.1s ease;
+      padding: 12px 14px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
 
     .btn:active {
       transform: scale(0.985);
     }
 
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .btn-primary {
       background: var(--pink);
       color: var(--bg);
       border-color: var(--pink);
+      font-size: 15px;
+      min-height: 54px;
     }
 
     .btn-outline {
@@ -162,12 +246,88 @@
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .api-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .api-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--warning);
+      flex-shrink: 0;
+    }
+
+    .dot.ok {
+      background: var(--green);
+    }
+
+    .btn-sm {
+      width: auto;
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .progress-view {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .spinner {
+      width: 56px;
+      height: 56px;
+      border: 4px solid var(--surface-variant);
+      border-top-color: var(--pink);
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 320px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-variant);
+      margin: 16px auto 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: var(--pink);
+      transition: width 0.35s ease;
     }
 
     .pricing-banner {
       background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.25);
+      border: 1px solid rgba(34, 197, 94, 0.28);
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
@@ -201,21 +361,195 @@
       color: var(--bg);
       font-size: 11px;
       font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 8px;
+      padding: 4px 8px;
+      border-radius: 6px;
       white-space: nowrap;
     }
 
     .product-title {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
       margin: 0 0 6px;
     }
 
-    .product-meta {
+    .rationale {
       font-size: 13px;
       color: var(--muted);
-      margin: 0 0 12px;
+      margin: 0 0 14px;
+    }
+
+    .product-details {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--pink);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 16px 0 8px;
+    }
+
+    .content-text {
+      font-size: 14px;
+      color: var(--text);
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .checklist-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .checklist-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--pink);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .prompt-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .sources-box {
+      background: rgba(255, 144, 232, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sources-box a {
+      color: var(--pink);
+      text-decoration: none;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .pdf-paper {
+      background: #ffffff;
+      color: #111827;
+      padding: 20px;
+      border-radius: 12px;
+      line-height: 1.6;
+    }
+
+    .pdf-paper h1 {
+      color: #c026d3;
+      font-size: 20px;
+      white-space: normal;
+      margin-bottom: 8px;
+    }
+
+    .pdf-paper h2 {
+      color: #111827;
+      font-size: 16px;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 4px;
+      margin-top: 20px;
+    }
+
+    .pdf-paper .pdf-badge {
+      display: inline-block;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pdf-paper pre {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      padding: 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12.5px;
+      color: #111827;
+    }
+
+    .history-item {
+      width: 100%;
+      background: var(--surface-variant);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
     }
 
     .toast {
@@ -242,57 +576,28 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 24px 12px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .chip-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .chip {
-      min-height: 40px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      border-color: var(--pink);
-      color: var(--text);
-      background: var(--surface-variant);
+    .hidden {
+      display: none !important;
     }
 
     @media print {
-      body {
-        background: #ffffff !important;
-        color: #111827 !important;
-      }
-      .no-print {
+      body > *:not(#printContainer) {
         display: none !important;
       }
-      .card {
+      #printContainer {
+        display: block !important;
         background: #ffffff !important;
-        border: 1px solid #d1d5db !important;
+        color: #111827 !important;
+        padding: 0 !important;
+      }
+      .pdf-paper {
+        padding: 0 !important;
+      }
+      h1, h2, h3 {
+        break-after: avoid;
+      }
+      pre, li {
         break-inside: avoid;
-      }
-      .pricing-banner {
-        background: #f3f4f6 !important;
-        border: 1px solid #d1d5db !important;
-      }
-      .price-main {
-        color: #15803d !important;
       }
     }
   </style>
@@ -304,132 +609,256 @@
         <div class="brand-icon" aria-hidden="true">⚡</div>
         <div>
           <h1>Gumroad 3x Dia Studio</h1>
-          <p class="subtitle">Central Web Mobile &amp; Calculadora de Repasse USD</p>
+          <p class="subtitle">Gerador diário com IA &amp; Google Search</p>
         </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="openApiBtn" title="Configurar Chave Gemini" aria-label="Configurar Chave Gemini">🔑</button>
+        <button type="button" class="icon-btn" id="openHistoryBtn" title="Histórico Local" aria-label="Histórico Local">🕘</button>
       </div>
     </header>
 
-    <section class="card no-print" aria-labelledby="calc-heading">
-      <span id="calc-heading" class="label">Precificação Inteligente ($9 – $29 USD)</span>
-      <div class="chip-row" id="tierChips">
-        <button type="button" class="chip" data-price="12" data-anchor="24" data-tier="Impulse Toolkit $9–$12">Impulse ($12)</button>
-        <button type="button" class="chip active" data-price="17" data-anchor="34" data-tier="Core System $15–$19">Core ($17)</button>
-        <button type="button" class="chip" data-price="27" data-anchor="54" data-tier="Pro Bundle $24–$29">Pro Bundle ($27)</button>
+    <div class="api-banner" id="apiBanner">
+      <div class="api-status">
+        <span class="dot" id="apiDot"></span>
+        <span id="apiStatusText">Chave Gemini API não configurada</span>
       </div>
-      <div class="grid-2">
-        <div>
-          <label class="label" for="priceInput">Preço USD</label>
-          <input id="priceInput" type="number" min="9" max="29" step="1" value="17" />
+      <button type="button" class="btn btn-sm" id="configureKeyInlineBtn">Configurar</button>
+    </div>
+
+    <!-- VIEW 1: GENERATOR FORM -->
+    <main id="formView">
+      <section class="card">
+        <div style="margin-bottom: 14px;">
+          <span class="label">Gerador Diário de 3 Produtos Enxutos</span>
+          <p style="margin:0; font-size:13px; color:var(--muted);">
+            Pesquisa dores reais de compradores no mercado global (EUA/Gumroad) com Google Search Grounding e cria 3 produtos em sequência (1/3, 2/3, 3/3) 100% em inglês.
+          </p>
         </div>
-        <div>
-          <label class="label" for="anchorInput">Preço Ancorado USD</label>
-          <input id="anchorInput" type="number" min="12" max="99" step="1" value="34" />
-        </div>
-      </div>
-      <div class="pricing-banner">
-        <div>
-          <div>
-            <span class="price-main" id="calcPrice">$17.00</span>
-            <span class="price-anchor" id="calcAnchor">$34.00</span>
-          </div>
-          <div class="payout-text" id="calcPayout">Líquido: ~$14.80 (Direto) | ~$11.90 (Discover)</div>
-        </div>
-        <span class="tier-badge" id="calcTier">Core System $15–$19</span>
+
+        <span class="label">Selecionar Nicho</span>
+        <div class="niche-list" id="nicheList"></div>
+
+        <label class="label" for="focusKeywordInput">Palavra-Chave / Ângulo Opcional</label>
+        <input
+          id="focusKeywordInput"
+          type="text"
+          placeholder="ex.: CRM para Freelancer, Copywriting de IA, SaaS Financeiro"
+          style="margin-bottom: 18px;"
+        />
+
+        <button type="button" class="btn btn-primary" id="generateBtn">
+          ⚡ Gerar 3 Produtos de Hoje
+        </button>
+      </section>
+    </main>
+
+    <!-- VIEW 2: PROGRESS -->
+    <section id="progressView" class="card progress-view hidden" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <h2 id="progressTitle" style="margin:0 0 8px; font-size:20px;">Pesquisando Mercado...</h2>
+      <p id="progressSubtitle" style="margin:0; font-size:14px; color:var(--muted);">
+        Buscando dores reais de compradores no Google Search...
+      </p>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
       </div>
     </section>
 
-    <section class="card no-print" aria-labelledby="composer-heading">
-      <span id="composer-heading" class="label">Salvar Cartão de Produto no Celular (LocalStorage)</span>
-      <input id="titleInput" type="text" placeholder="Título do produto em inglês (ex.: Freelance OS Notion Kit)" />
-      <textarea id="descriptionInput" placeholder="Descrição persuasiva da página de vendas no Gumroad em inglês..."></textarea>
-      <input id="tagsInput" type="text" placeholder="Tags separadas por vírgula (ex.: notion, productivity, freelance, template, workflow)" />
-      <div class="grid-2">
-        <button type="button" class="btn btn-primary" id="saveCardBtn">💾 Salvar Cartão</button>
-        <button type="button" class="btn btn-outline" id="exportHtmlBtn">📄 Baixar HTML</button>
-      </div>
+    <!-- VIEW 3: ERROR -->
+    <section id="errorView" class="card hidden" style="text-align:center; padding:28px 18px;">
+      <div style="font-size:40px; margin-bottom:10px;">⚠️</div>
+      <h2 style="margin:0 0 8px; font-size:18px;">Erro na Geração</h2>
+      <p id="errorMessage" style="margin:0 0 18px; font-size:14px; color:var(--muted);"></p>
+      <button type="button" class="btn btn-primary" id="retryBtn">Tentar Novamente</button>
     </section>
 
-    <section aria-labelledby="cards-heading">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <span id="cards-heading" class="label" style="margin:0;">Cartões Salvos (Máx. 3 por Lote)</span>
-        <button type="button" class="btn no-print" id="clearAllBtn" style="width:auto;min-height:40px;padding:6px 12px;font-size:12px;">Limpar</button>
+    <!-- VIEW 4: LAUNCH CENTER (3 CARDS) -->
+    <section id="resultsView" class="hidden">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0; font-size:19px;">Os 3 Infoprodutos de Hoje</h2>
+          <p id="batchMetaText" style="margin:2px 0 0; font-size:12px; color:var(--muted);"></p>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline" id="newBatchBtn">↻ Novo Lote</button>
       </div>
-      <div id="cardsList"></div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <button type="button" class="btn" id="downloadBatchMdBtn">⬇️ Baixar Lote (.md)</button>
+        <button type="button" class="btn btn-outline" id="downloadBatchHtmlBtn">🌐 Baixar HTML</button>
+      </div>
+
+      <div id="groundingSourcesBox" class="sources-box hidden"></div>
+      <div id="productsContainer"></div>
     </section>
   </div>
+
+  <!-- MODAL: API KEY -->
+  <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="apiModalTitle">🔑 Chave Gemini API</h2>
+        <button type="button" class="icon-btn" id="closeApiModalBtn" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">
+          Sua chave fica salva apenas no navegador deste dispositivo (<code>localStorage</code>) para consultar o Gemini com Grounding do Google Search diretamente pelo celular ou GitHub Pages.
+        </p>
+        <label class="label" for="apiKeyInput">Cole sua Gemini API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="AIza..." style="margin-bottom:12px;" />
+        <p style="margin:0 0 16px; font-size:12px; color:var(--muted);">
+          Precisa de uma chave? Crie gratuitamente em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--pink);">aistudio.google.com/apikey</a>.
+        </p>
+        <div class="grid-2">
+          <button type="button" class="btn" id="clearApiKeyBtn">Remover Chave</button>
+          <button type="button" class="btn btn-primary" id="saveApiKeyBtn">Salvar Chave</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTORY -->
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="historyModalTitle">🕘 Lotes Salvos no Celular</h2>
+        <button type="button" class="icon-btn" id="closeHistoryModalBtn" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="historyListContainer"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PDF PREVIEW -->
+  <div class="modal-backdrop" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="pdfModalTitle">📄 Salvar / Imprimir PDF</h2>
+        <button type="button" class="icon-btn" id="closePdfModalBtn" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2" style="margin-bottom:12px;">
+          <button type="button" class="btn" id="pdfDownloadMdBtn">⬇️ Baixar .md</button>
+          <button type="button" class="btn btn-primary" id="pdfPrintActionBtn">🖨️ Salvar / Imprimir PDF</button>
+        </div>
+        <div id="pdfPreviewContent" class="pdf-paper"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN PRINT ROOT -->
+  <div id="printContainer" class="hidden"></div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY = "gumroad_3x_studio_cards_v1";
-    const priceInput = document.getElementById("priceInput");
-    const anchorInput = document.getElementById("anchorInput");
-    const calcPrice = document.getElementById("calcPrice");
-    const calcAnchor = document.getElementById("calcAnchor");
-    const calcPayout = document.getElementById("calcPayout");
-    const calcTier = document.getElementById("calcTier");
-    const cardsList = document.getElementById("cardsList");
-    const toastEl = document.getElementById("toast");
+    const NICHES = [
+      "Templates Notion e Produtividade",
+      "Prompts e Fluxos de IA",
+      "Planilhas e Finanças",
+      "Empreendedorismo Solo e Renda Extra",
+      "Contratos e Sistemas Freelance"
+    ];
 
-    let currentTier = "Core System $15–$19";
+    const STORAGE_KEY_HISTORY = "gumroad_3x_studio_batches_v1";
+    const STORAGE_KEY_API = "gumroad_3x_studio_gemini_key_v1";
+    const GEMINI_MODEL = "gemini-2.5-flash";
+
+    let selectedNiche = NICHES[0];
+    let currentBatch = null;
+    let activePdfProduct = null;
+    let expandedIndex = 0;
     let toastTimer = null;
+
+    // Elements
+    const formView = document.getElementById("formView");
+    const progressView = document.getElementById("progressView");
+    const errorView = document.getElementById("errorView");
+    const resultsView = document.getElementById("resultsView");
+    const nicheListEl = document.getElementById("nicheList");
+    const focusKeywordInput = document.getElementById("focusKeywordInput");
+    const apiDot = document.getElementById("apiDot");
+    const apiStatusText = document.getElementById("apiStatusText");
+    const toastEl = document.getElementById("toast");
 
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
     }
 
-    function computeTier(price) {
-      if (price <= 12) return "Impulse Toolkit $9–$12";
-      if (price <= 19) return "Core System $15–$19";
-      return "Pro Bundle $24–$29";
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    function updateCalculator() {
-      const price = Math.max(9, Math.min(29, Number(priceInput.value) || 15));
-      const anchor = Math.max(price, Number(anchorInput.value) || price * 2);
-      const direct = (price * 0.9 - 0.5).toFixed(2);
-      const discover = (price * 0.7).toFixed(2);
-      currentTier = computeTier(price);
-
-      calcPrice.textContent = `$${price.toFixed(2)}`;
-      calcAnchor.textContent = `$${anchor.toFixed(2)}`;
-      calcPayout.textContent = `Líquido: ~$${direct} (Direto) | ~$${discover} (Discover)`;
-      calcTier.textContent = currentTier;
+    function formatUsd(val) {
+      return `$${Number(val || 0).toFixed(2)}`;
     }
 
-    document.querySelectorAll("#tierChips .chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll("#tierChips .chip").forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active");
-        priceInput.value = chip.dataset.price;
-        anchorInput.value = chip.dataset.anchor;
-        updateCalculator();
-      });
-    });
+    function sanitizeFileName(name) {
+      const cleaned = String(name || "gumroad-product")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return (cleaned || "gumroad-product").slice(0, 50);
+    }
 
-    priceInput.addEventListener("input", updateCalculator);
-    anchorInput.addEventListener("input", updateCalculator);
+    function getApiKey() {
+      return (localStorage.getItem(STORAGE_KEY_API) || "").trim();
+    }
 
-    function loadCards() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch {
-        return [];
+    function refreshApiStatus() {
+      const key = getApiKey();
+      if (key) {
+        apiDot.classList.add("ok");
+        apiStatusText.textContent = "Gemini API pronta (Google Search ativo)";
+      } else {
+        apiDot.classList.remove("ok");
+        apiStatusText.textContent = "Chave Gemini API necessária para gerar";
       }
     }
 
-    function saveCards(cards) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards.slice(0, 3)));
-      renderCards();
+    function switchView(viewName) {
+      formView.classList.toggle("hidden", viewName !== "form");
+      progressView.classList.toggle("hidden", viewName !== "progress");
+      errorView.classList.toggle("hidden", viewName !== "error");
+      resultsView.classList.toggle("hidden", viewName !== "results");
     }
 
-    async function copyText(text, label) {
+    function setProgress(percent, title, subtitle) {
+      document.getElementById("progressTitle").textContent = title;
+      document.getElementById("progressSubtitle").textContent = subtitle;
+      document.getElementById("progressBar").style.width = `${percent}%`;
+    }
+
+    function renderNiches() {
+      nicheListEl.innerHTML = NICHES.map((niche) => {
+        const active = niche === selectedNiche ? "active" : "";
+        return `
+          <button type="button" class="niche-item ${active}" data-niche="${escapeHtml(niche)}">
+            <span>${escapeHtml(niche)}</span>
+            <span class="radio-dot" aria-hidden="true"></span>
+          </button>
+        `;
+      }).join("");
+
+      nicheListEl.querySelectorAll(".niche-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedNiche = btn.dataset.niche;
+          renderNiches();
+        });
+      });
+    }
+
+    async function copyText(text, msg) {
       try {
         await navigator.clipboard.writeText(text);
-        showToast(label);
+        showToast(msg);
       } catch {
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -437,115 +866,596 @@
         ta.select();
         document.execCommand("copy");
         document.body.removeChild(ta);
-        showToast(label);
+        showToast(msg);
       }
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderCards() {
-      const cards = loadCards();
-      if (!cards.length) {
-        cardsList.innerHTML = `<div class="card empty-state">Nenhum cartão salvo ainda. Preencha os campos acima ou baixe um lote diretamente pelo app Android.</div>`;
-        return;
-      }
-
-      cardsList.innerHTML = cards.map((item, idx) => {
-        const direct = (item.price * 0.9 - 0.5).toFixed(2);
-        const discover = (item.price * 0.7).toFixed(2);
-        return `
-          <article class="card">
-            <div class="pricing-banner">
-              <div>
-                <div>
-                  <span class="price-main">$${Number(item.price).toFixed(2)}</span>
-                  <span class="price-anchor">$${Number(item.anchor).toFixed(2)}</span>
-                </div>
-                <div class="payout-text">Líquido: ~$${direct} (Direto) | ~$${discover} (Discover)</div>
-              </div>
-              <span class="tier-badge">${escapeHtml(item.tier)}</span>
-            </div>
-            <h2 class="product-title">Produto #${idx + 1}: ${escapeHtml(item.title)}</h2>
-            <p class="product-meta">${escapeHtml(item.description)}</p>
-            <p class="payout-text" style="margin-bottom:12px;">🏷️ ${escapeHtml(item.tags)}</p>
-            <div class="grid-2 no-print">
-              <button type="button" class="btn" onclick="copyCardDesc(${idx})">📋 Copiar Descrição</button>
-              <button type="button" class="btn" onclick="copyCardTags(${idx})">🏷️ Copiar Tags</button>
-            </div>
-            <button type="button" class="btn btn-primary no-print" style="margin-top:8px;" onclick="window.print()">📄 Salvar / Imprimir PDF</button>
-          </article>
-        `;
-      }).join("");
-    }
-
-    window.copyCardDesc = function (idx) {
-      const cards = loadCards();
-      const item = cards[idx];
-      if (!item) return;
-      copyText(`${item.title}\n\n${item.description}`, "Descrição copiada para a área de transferência!");
-    };
-
-    window.copyCardTags = function (idx) {
-      const cards = loadCards();
-      const item = cards[idx];
-      if (!item) return;
-      copyText(item.tags, "Tags do Gumroad copiadas para a área de transferência!");
-    };
-
-    document.getElementById("saveCardBtn").addEventListener("click", () => {
-      const title = document.getElementById("titleInput").value.trim();
-      const description = document.getElementById("descriptionInput").value.trim();
-      const tags = document.getElementById("tagsInput").value.trim();
-      if (!title || !description) {
-        showToast("Preencha o título e a descrição em inglês.");
-        return;
-      }
-      const price = Math.max(9, Math.min(29, Number(priceInput.value) || 15));
-      const anchor = Math.max(price, Number(anchorInput.value) || price * 2);
-      const cards = loadCards();
-      cards.unshift({
-        title,
-        description,
-        tags: tags || "gumroad, digital product, template, productivity, toolkit",
-        price,
-        anchor,
-        tier: computeTier(price)
-      });
-      saveCards(cards);
-      document.getElementById("titleInput").value = "";
-      document.getElementById("descriptionInput").value = "";
-      document.getElementById("tagsInput").value = "";
-      showToast("Cartão salvo no celular!");
-    });
-
-    document.getElementById("clearAllBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      renderCards();
-      showToast("Cartões locais removidos.");
-    });
-
-    document.getElementById("exportHtmlBtn").addEventListener("click", () => {
-      const htmlDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
+    function downloadFile(fileName, content, mimeType) {
+      const blob = new Blob([content], { type: `${mimeType};charset=utf-8` });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "index.html";
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast("Arquivo index.html baixado!");
+    }
+
+    async function callGemini(apiKey, payload) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const errMsg = data?.error?.message || `Erro HTTP ${res.status}`;
+        throw new Error(errMsg);
+      }
+      return data;
+    }
+
+    // Step 0: Google Search Grounding for 3 current global buyer pain points
+    async function researchBuyerPains(apiKey, niche, focusKeyword) {
+      const angle = focusKeyword ? ` with focus on "${focusKeyword}"` : "";
+      const prompt = `Search the current global English-speaking Gumroad / indie creator / US digital product market for the niche "${niche}"${angle}.
+Identify 3 distinct, real, urgent buyer pain points or high-intent needs right now that can be solved by lean digital products priced between $9 and $29 USD.
+Summarize the 3 distinct opportunities clearly in English, naming each problem, target buyer, and why they pay for a fast solution today.`;
+
+      const data = await callGemini(apiKey, {
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        tools: [{ google_search: {} }]
+      });
+
+      const candidate = data?.candidates?.[0];
+      const text = (candidate?.content?.parts || []).map((p) => p.text || "").join("\n").trim();
+      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+      const sources = chunks
+        .map((c) => c.web)
+        .filter((w) => w && w.uri)
+        .slice(0, 5)
+        .map((w) => ({ title: w.title || w.uri, uri: w.uri }));
+
+      if (!text) {
+        throw new Error("O Gemini não retornou dados de pesquisa de mercado.");
+      }
+      return { researchSummary: text, sources };
+    }
+
+    const PRODUCT_SCHEMA = {
+      type: "OBJECT",
+      properties: {
+        title: { type: "STRING" },
+        recommendedPrice: { type: "NUMBER" },
+        anchorPrice: { type: "NUMBER" },
+        pricingTier: { type: "STRING" },
+        pricingRationale: { type: "STRING" },
+        practicalGuide: { type: "STRING" },
+        actionChecklists: { type: "ARRAY", items: { type: "STRING" } },
+        frameworks: { type: "STRING" },
+        templatesAndPrompts: { type: "STRING" },
+        salesTitle: { type: "STRING" },
+        hook: { type: "STRING" },
+        bulletBenefits: { type: "ARRAY", items: { type: "STRING" } },
+        whatsIncluded: { type: "ARRAY", items: { type: "STRING" } },
+        shortFaq: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              question: { type: "STRING" },
+              answer: { type: "STRING" }
+            },
+            required: ["question", "answer"]
+          }
+        },
+        gumroadTags: { type: "ARRAY", items: { type: "STRING" } }
+      },
+      required: [
+        "title",
+        "recommendedPrice",
+        "anchorPrice",
+        "pricingTier",
+        "pricingRationale",
+        "practicalGuide",
+        "actionChecklists",
+        "frameworks",
+        "templatesAndPrompts",
+        "salesTitle",
+        "hook",
+        "bulletBenefits",
+        "whatsIncluded",
+        "shortFaq",
+        "gumroadTags"
+      ]
+    };
+
+    // Steps 1/3, 2/3, 3/3: Generate each product sequentially for maximum depth
+    async function generateSingleProduct(apiKey, index, total, niche, focusKeyword, researchSummary, previousTitles) {
+      const tierTarget =
+        index === 1
+          ? "Impulse Toolkit $9–$12 (set recommendedPrice between 9 and 12)"
+          : index === 2
+          ? "Core System $15–$19 (set recommendedPrice between 15 and 19)"
+          : "Pro Bundle $24–$29 (set recommendedPrice between 24 and 29)";
+
+      const avoidList = previousTitles.length
+        ? `Do NOT overlap with these already generated products: ${previousTitles.join(" | ")}.`
+        : "";
+
+      const prompt = `You are a top 1% Gumroad digital product creator writing 100% IN NATURAL, PERSUASIVE ENGLISH for international US/Global buyers.
+
+Market research from Google Search:
+${researchSummary}
+
+Task: Create Product #${index} of ${total} in niche "${niche}"${focusKeyword ? ` (focus: "${focusKeyword}")` : ""}.
+${avoidList}
+
+Requirements:
+- Target pricing tier: ${tierTarget}. Set anchorPrice higher (e.g., $24-$59) for strong conversion anchoring.
+- pricingTier must be exactly one of: "Impulse Toolkit $9–$12", "Core System $15–$19", or "Pro Bundle $24–$29".
+- pricingRationale: 1 crisp sentence explaining perceived value & time saved.
+- practicalGuide: Lean, actionable, step-by-step execution guide in clean Markdown (no fluff).
+- actionChecklists: 4 to 6 concrete action checklist items.
+- frameworks: Structured decision or execution framework buyers can apply immediately.
+- templatesAndPrompts: Ready-to-use copy-paste templates and AI prompts inside the product.
+- salesTitle, hook, bulletBenefits (4-5 bullets), whatsIncluded (3-5 items), shortFaq (2-3 Q&As), gumroadTags (5-8 relevant English Gumroad tags).
+Everything in the JSON output must be 100% English.`;
+
+      const data = await callGemini(apiKey, {
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: PRODUCT_SCHEMA,
+          temperature: 0.7
+        }
+      });
+
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const parsed = JSON.parse(rawText);
+
+      const recPrice = Math.max(9, Math.min(29, Number(parsed.recommendedPrice) || 15));
+      const anchor = Math.max(recPrice + 5, Number(parsed.anchorPrice) || recPrice * 2);
+      return {
+        ...parsed,
+        recommendedPrice: recPrice,
+        anchorPrice: anchor,
+        netPayoutDirect: Math.max(0, recPrice * 0.9 - 0.5),
+        netPayoutDiscover: Math.max(0, recPrice * 0.7)
+      };
+    }
+
+    async function handleGenerate() {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        openApiModal();
+        showToast("Adicione sua chave Gemini API para gerar os 3 produtos.");
+        return;
+      }
+
+      const focus = focusKeywordInput.value.trim();
+      switchView("progress");
+      setProgress(15, "Pesquisando Mercado Global...", "Consultando o Google Search para encontrar 3 dores reais de compradores...");
+
+      try {
+        const { researchSummary, sources } = await researchBuyerPains(apiKey, selectedNiche, focus);
+        const products = [];
+        const titles = [];
+
+        for (let i = 1; i <= 3; i++) {
+          setProgress(
+            20 + i * 25,
+            `Gerando Produto ${i}/3`,
+            `Criando guia prático, templates, página de vendas e precificação em USD (${i}/3)...`
+          );
+          const prod = await generateSingleProduct(apiKey, i, 3, selectedNiche, focus, researchSummary, titles);
+          products.push(prod);
+          titles.push(prod.title);
+        }
+
+        const now = new Date();
+        const batch = {
+          id: `${Date.now()}`,
+          date: now.toLocaleDateString("pt-BR"),
+          niche: selectedNiche,
+          focusKeyword: focus || "Geral",
+          sources,
+          products
+        };
+
+        saveBatchToHistory(batch);
+        currentBatch = batch;
+        expandedIndex = 0;
+        renderBatch(batch);
+        switchView("results");
+        showToast("3 produtos gerados e salvos no histórico!");
+      } catch (err) {
+        document.getElementById("errorMessage").textContent =
+          err?.message || "Falha ao conectar com a API do Gemini.";
+        switchView("error");
+      }
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBatchToHistory(batch) {
+      const list = loadHistory();
+      list.unshift(batch);
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list.slice(0, 30)));
+    }
+
+    function deleteBatchFromHistory(id) {
+      const list = loadHistory().filter((b) => b.id !== id);
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list));
+      renderHistoryModal();
+    }
+
+    function buildSalesDescription(product) {
+      return [
+        product.salesTitle,
+        "",
+        product.hook,
+        "",
+        "--- What's Included ---",
+        ...(product.whatsIncluded || []).map((i) => `• ${i}`),
+        "",
+        "--- Key Benefits ---",
+        ...(product.bulletBenefits || []).map((b) => `• ${b}`),
+        "",
+        "--- FAQ ---",
+        ...(product.shortFaq || []).flatMap((f) => [`Q: ${f.question}`, `A: ${f.answer}`])
+      ].join("\n");
+    }
+
+    function buildProductMarkdown(product) {
+      return [
+        `# ${product.title}`,
+        "",
+        `**Launch Price:** ${formatUsd(product.recommendedPrice)} (Anchor: ~~${formatUsd(product.anchorPrice)}~~)`,
+        `**Tier:** ${product.pricingTier}`,
+        `**Net Payout:** ~${formatUsd(product.netPayoutDirect)} (Direct) | ~${formatUsd(product.netPayoutDiscover)} (Discover)`,
+        `**Pricing Rationale:** ${product.pricingRationale}`,
+        "",
+        "---",
+        "",
+        "## 1. Practical Guide",
+        "",
+        product.practicalGuide,
+        "",
+        "## 2. Action Checklists",
+        "",
+        ...(product.actionChecklists || []).map((c) => `- [ ] ${c}`),
+        "",
+        "## 3. Frameworks",
+        "",
+        product.frameworks,
+        "",
+        "## 4. Ready-to-Use Templates & Prompts",
+        "",
+        "```",
+        product.templatesAndPrompts,
+        "```",
+        "",
+        "---",
+        "",
+        "## 5. Gumroad Sales Page Copy",
+        "",
+        `### ${product.salesTitle}`,
+        "",
+        product.hook,
+        "",
+        "**What's Included:**",
+        ...(product.whatsIncluded || []).map((i) => `- ${i}`),
+        "",
+        "**Key Benefits:**",
+        ...(product.bulletBenefits || []).map((b) => `- ${b}`),
+        "",
+        "**FAQ:**",
+        ...(product.shortFaq || []).flatMap((f) => [`- **Q: ${f.question}**`, `  A: ${f.answer}`]),
+        "",
+        `**Tags:** ${(product.gumroadTags || []).join(", ")}`
+      ].join("\n");
+    }
+
+    function buildBatchMarkdown(batch) {
+      const header = [
+        `# Gumroad 3x Daily Studio — ${batch.niche}`,
+        `**Date:** ${batch.date} | **Focus:** ${batch.focusKeyword}`,
+        ""
+      ].join("\n");
+
+      return (
+        header +
+        batch.products
+          .map(
+            (p, idx) =>
+              `\n==================================================\nPRODUCT ${idx + 1} OF ${batch.products.length}\n==================================================\n\n` +
+              buildProductMarkdown(p)
+          )
+          .join("\n")
+      );
+    }
+
+    function buildProductPdfHtml(product) {
+      return `
+        <h1>${escapeHtml(product.title)}</h1>
+        <div class="pdf-badge">${formatUsd(product.recommendedPrice)} USD (Anchor: ${formatUsd(product.anchorPrice)}) • ${escapeHtml(product.pricingTier)}</div>
+        <p><strong>Pricing Rationale:</strong> ${escapeHtml(product.pricingRationale)}</p>
+        <h2>1. Practical Guide</h2>
+        <p style="white-space:pre-wrap;">${escapeHtml(product.practicalGuide)}</p>
+        <h2>2. Action Checklists</h2>
+        <ul>${(product.actionChecklists || []).map((c) => `<li>☐ ${escapeHtml(c)}</li>`).join("")}</ul>
+        <h2>3. Frameworks</h2>
+        <p style="white-space:pre-wrap;">${escapeHtml(product.frameworks)}</p>
+        <h2>4. Ready-to-Use Templates &amp; Prompts</h2>
+        <pre>${escapeHtml(product.templatesAndPrompts)}</pre>
+        <h2>5. Gumroad Sales Page Announcement</h2>
+        <h3>${escapeHtml(product.salesTitle)}</h3>
+        <p><strong>Hook:</strong> ${escapeHtml(product.hook)}</p>
+        <p><strong>What's Included:</strong></p>
+        <ul>${(product.whatsIncluded || []).map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul>
+        <p><strong>Key Benefits:</strong></p>
+        <ul>${(product.bulletBenefits || []).map((b) => `<li>✓ ${escapeHtml(b)}</li>`).join("")}</ul>
+        <p><strong>Short FAQ:</strong></p>
+        <ul>${(product.shortFaq || []).map((f) => `<li><strong>Q: ${escapeHtml(f.question)}</strong><br/>A: ${escapeHtml(f.answer)}</li>`).join("")}</ul>
+        <p><strong>Tags:</strong> ${escapeHtml((product.gumroadTags || []).join(", "))}</p>
+      `;
+    }
+
+    function renderBatch(batch) {
+      document.getElementById("batchMetaText").textContent =
+        `${batch.niche} • ${batch.focusKeyword} • ${batch.date}`;
+
+      const sourcesBox = document.getElementById("groundingSourcesBox");
+      if (batch.sources && batch.sources.length) {
+        sourcesBox.classList.remove("hidden");
+        sourcesBox.innerHTML =
+          `<strong>Fontes do Google Search usadas na pesquisa:</strong><br/>` +
+          batch.sources
+            .map((s) => `• <a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>`)
+            .join("<br/>");
+      } else {
+        sourcesBox.classList.add("hidden");
+      }
+
+      const container = document.getElementById("productsContainer");
+      container.innerHTML = batch.products
+        .map((p, idx) => {
+          const isOpen = expandedIndex === idx;
+          return `
+            <article class="card" style="${isOpen ? "border-color: var(--pink);" : ""}">
+              <div class="pricing-banner">
+                <div>
+                  <div>
+                    <span class="price-main">${formatUsd(p.recommendedPrice)}</span>
+                    <span class="price-anchor">${formatUsd(p.anchorPrice)}</span>
+                  </div>
+                  <div class="payout-text">Líquido: ~${formatUsd(p.netPayoutDirect)} (Direto) | ~${formatUsd(p.netPayoutDiscover)} (Discover)</div>
+                </div>
+                <span class="tier-badge">${escapeHtml(p.pricingTier)}</span>
+              </div>
+
+              <h3 class="product-title">Produto #${idx + 1}: ${escapeHtml(p.title)}</h3>
+              <p class="rationale">💡 ${escapeHtml(p.pricingRationale)}</p>
+
+              <div class="grid-2" style="margin-bottom:8px;">
+                <button type="button" class="btn" onclick="window.copyDesc(${idx})">📋 Copiar Descrição</button>
+                <button type="button" class="btn" onclick="window.copyTags(${idx})">🏷️ Copiar Tags</button>
+              </div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <button type="button" class="btn" onclick="window.downloadSingleMd(${idx})">⬇️ Baixar (.md)</button>
+                <button type="button" class="btn btn-primary" style="min-height:48px;font-size:13px;" onclick="window.openPdf(${idx})">📄 Salvar / Imprimir PDF</button>
+              </div>
+
+              <button type="button" class="btn btn-outline" onclick="window.toggleExpand(${idx})">
+                ${isOpen ? "Ocultar Conteúdo do Infoproduto ▲" : "Ver Conteúdo do Infoproduto ▼"}
+              </button>
+
+              ${
+                isOpen
+                  ? `
+                <div class="product-details">
+                  <div class="section-title">📖 Guia Prático</div>
+                  <p class="content-text">${escapeHtml(p.practicalGuide)}</p>
+
+                  <div class="section-title">☑️ Checklists de Ação</div>
+                  ${(p.actionChecklists || [])
+                    .map(
+                      (c) => `
+                    <label class="checklist-row">
+                      <input type="checkbox" />
+                      <span>${escapeHtml(c)}</span>
+                    </label>
+                  `
+                    )
+                    .join("")}
+
+                  <div class="section-title">⚙️ Frameworks</div>
+                  <p class="content-text">${escapeHtml(p.frameworks)}</p>
+
+                  <div class="section-title">🧩 Templates e Prompts Prontos</div>
+                  <pre class="prompt-box">${escapeHtml(p.templatesAndPrompts)}</pre>
+
+                  <div class="section-title">🚀 Página de Vendas (Gumroad)</div>
+                  <p style="margin:0 0 6px;font-weight:700;font-size:15px;">${escapeHtml(p.salesTitle)}</p>
+                  <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">${escapeHtml(p.hook)}</p>
+                  <p style="margin:0 0 4px;font-size:13px;font-weight:700;">What's Included:</p>
+                  ${(p.whatsIncluded || []).map((w) => `<p style="margin:2px 0;font-size:13px;">• ${escapeHtml(w)}</p>`).join("")}
+                  <p style="margin:10px 0 4px;font-size:13px;font-weight:700;">Key Benefits:</p>
+                  ${(p.bulletBenefits || []).map((b) => `<p style="margin:2px 0;font-size:13px;">✓ ${escapeHtml(b)}</p>`).join("")}
+                  <p style="margin:10px 0 4px;font-size:13px;font-weight:700;">Short FAQ:</p>
+                  ${(p.shortFaq || [])
+                    .map(
+                      (f) => `<p style="margin:4px 0;font-size:13px;"><strong>Q: ${escapeHtml(f.question)}</strong><br/><span style="color:var(--muted);">A: ${escapeHtml(f.answer)}</span></p>`
+                    )
+                    .join("")}
+                  <div class="section-title">🏷️ Tags do Gumroad</div>
+                  <p style="margin:0;font-size:13px;color:var(--muted);">${escapeHtml((p.gumroadTags || []).join(", "))}</p>
+                </div>
+              `
+                  : ""
+              }
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // Card global handlers
+    window.toggleExpand = function (idx) {
+      expandedIndex = expandedIndex === idx ? -1 : idx;
+      if (currentBatch) renderBatch(currentBatch);
+    };
+
+    window.copyDesc = function (idx) {
+      const p = currentBatch?.products?.[idx];
+      if (!p) return;
+      copyText(buildSalesDescription(p), "Descrição de vendas copiada!");
+    };
+
+    window.copyTags = function (idx) {
+      const p = currentBatch?.products?.[idx];
+      if (!p) return;
+      copyText((p.gumroadTags || []).join(", "), "Tags do Gumroad copiadas!");
+    };
+
+    window.downloadSingleMd = function (idx) {
+      const p = currentBatch?.products?.[idx];
+      if (!p) return;
+      downloadFile(`${sanitizeFileName(p.title)}.md`, buildProductMarkdown(p), "text/markdown");
+      showToast("Arquivo .md baixado!");
+    };
+
+    window.openPdf = function (idx) {
+      const p = currentBatch?.products?.[idx];
+      if (!p) return;
+      activePdfProduct = p;
+      const html = buildProductPdfHtml(p);
+      document.getElementById("pdfPreviewContent").innerHTML = html;
+      document.getElementById("printContainer").innerHTML = `<div class="pdf-paper">${html}</div>`;
+      document.getElementById("pdfModal").classList.add("open");
+    };
+
+    // Modals logic
+    function openApiModal() {
+      document.getElementById("apiKeyInput").value = getApiKey();
+      document.getElementById("apiModal").classList.add("open");
+    }
+
+    function renderHistoryModal() {
+      const list = loadHistory();
+      const el = document.getElementById("historyListContainer");
+      if (!list.length) {
+        el.innerHTML = `<p style="text-align:center;color:var(--muted);padding:24px 0;">Nenhum lote salvo ainda. Gere seus 3 produtos de hoje para salvar aqui.</p>`;
+        return;
+      }
+      el.innerHTML = list
+        .map(
+          (b, idx) => `
+          <div class="history-item">
+            <button type="button" style="flex:1;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;padding:0;" onclick="window.loadSavedBatch(${idx})">
+              <div style="font-weight:700;font-size:14px;">${escapeHtml(b.niche)}</div>
+              <div style="font-size:12px;color:var(--muted);">${escapeHtml(b.focusKeyword)} • ${escapeHtml(b.date)}</div>
+            </button>
+            <button type="button" class="icon-btn" style="color:var(--danger);width:44px;height:44px;" onclick="window.deleteSavedBatch('${escapeHtml(b.id)}')" aria-label="Excluir">🗑️</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    window.loadSavedBatch = function (idx) {
+      const list = loadHistory();
+      const batch = list[idx];
+      if (!batch) return;
+      currentBatch = batch;
+      expandedIndex = 0;
+      renderBatch(batch);
+      switchView("results");
+      document.getElementById("historyModal").classList.remove("open");
+    };
+
+    window.deleteSavedBatch = function (id) {
+      deleteBatchFromHistory(id);
+      showToast("Lote removido do histórico.");
+    };
+
+    // Event bindings
+    document.getElementById("generateBtn").addEventListener("click", handleGenerate);
+    document.getElementById("retryBtn").addEventListener("click", () => switchView("form"));
+    document.getElementById("newBatchBtn").addEventListener("click", () => switchView("form"));
+
+    document.getElementById("downloadBatchMdBtn").addEventListener("click", () => {
+      if (!currentBatch) return;
+      downloadFile(`gumroad-lote-${sanitizeFileName(currentBatch.niche)}.md`, buildBatchMarkdown(currentBatch), "text/markdown");
+      showToast("Lote em Markdown baixado!");
     });
 
-    updateCalculator();
-    renderCards();
+    document.getElementById("downloadBatchHtmlBtn").addEventListener("click", () => {
+      if (!currentBatch) return;
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(currentBatch.niche)}</title><style>body{font-family:sans-serif;max-width:740px;margin:0 auto;padding:24px;line-height:1.6;color:#111827}h1{color:#c026d3}h2{border-bottom:2px solid #e5e7eb;padding-bottom:4px;margin-top:24px}pre{background:#f3f4f6;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-word}.card{border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:24px}.pdf-badge{display:inline-block;background:#16a34a;color:#fff;padding:4px 10px;border-radius:6px;font-weight:bold;font-size:12px}</style></head><body>${currentBatch.products.map((p) => `<div class="card">${buildProductPdfHtml(p)}</div>`).join("")}</body></html>`;
+      downloadFile("index.html", html, "text/html");
+      showToast("Arquivo index.html do lote baixado!");
+    });
+
+    document.getElementById("openApiBtn").addEventListener("click", openApiModal);
+    document.getElementById("configureKeyInlineBtn").addEventListener("click", openApiModal);
+    document.getElementById("closeApiModalBtn").addEventListener("click", () => {
+      document.getElementById("apiModal").classList.remove("open");
+    });
+    document.getElementById("saveApiKeyBtn").addEventListener("click", () => {
+      const val = document.getElementById("apiKeyInput").value.trim();
+      if (!val) {
+        showToast("Cole uma chave válida ou remova.");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_API, val);
+      refreshApiStatus();
+      document.getElementById("apiModal").classList.remove("open");
+      showToast("Chave Gemini API salva no dispositivo!");
+    });
+    document.getElementById("clearApiKeyBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY_API);
+      refreshApiStatus();
+      document.getElementById("apiModal").classList.remove("open");
+      showToast("Chave removida.");
+    });
+
+    document.getElementById("openHistoryBtn").addEventListener("click", () => {
+      renderHistoryModal();
+      document.getElementById("historyModal").classList.add("open");
+    });
+    document.getElementById("closeHistoryModalBtn").addEventListener("click", () => {
+      document.getElementById("historyModal").classList.remove("open");
+    });
+
+    document.getElementById("closePdfModalBtn").addEventListener("click", () => {
+      document.getElementById("pdfModal").classList.remove("open");
+    });
+    document.getElementById("pdfDownloadMdBtn").addEventListener("click", () => {
+      if (!activePdfProduct) return;
+      downloadFile(`${sanitizeFileName(activePdfProduct.title)}.md`, buildProductMarkdown(activePdfProduct), "text/markdown");
+      showToast("Arquivo .md baixado!");
+    });
+    document.getElementById("pdfPrintActionBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    // Init
+    renderNiches();
+    refreshApiStatus();
+    const saved = loadHistory();
+    if (saved.length) {
+      currentBatch = saved[0];
+    }
   </script>
 </body>
 </html>
